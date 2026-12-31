@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="settings"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/foldcode_shortcut_settings"
+        android:shortcutLongLabel="@string/foldcode_shortcut_settings">
+        <intent android:action="io.github.xc3qaq.opencodefold.action.SETTINGS" />
+    </shortcut>
+</shortcuts>

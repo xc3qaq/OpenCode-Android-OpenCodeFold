@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <rect width="800" height="800" fill="#000"/>
+  <path fill="#fafafa" fill-rule="evenodd" d="M200 150H600V526L476 650H200Z M300 250H500V550H300Z"/>
+  <path fill="#333" d="M300 350H500V550H300Z"/>
+  <path fill="#42e59c" d="M490 650L600 540V650Z"/>
+</svg>

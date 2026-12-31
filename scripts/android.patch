@@ -1,0 +1,558 @@
+--- rune/Cargo.toml
++++ rune/Cargo.toml
+@@ -318,7 +318,7 @@
+ bytemuck = { version = "1.25", features = ["min_const_generics"] }
+ js-sys = "0.3"
+ libc = { version = "0.2.191", default-features = false }
+-psychoscript = { git = "https://github.com/anomalyco/psychoscript", rev = "8e22e3f360341c831c7483b6fa3589da310fd180", default-features = false }
++psychoscript = { path = "../psychoscript/rust/crates/psychoscript", default-features = false }
+ raw-window-handle = "0.6"
+ serde = "1"
+ serde_json = "1"
+--- rune/crates/rune-update/Cargo.toml
++++ rune/crates/rune-update/Cargo.toml
+@@ -73,7 +73,7 @@
+ rune-core = { workspace = true, optional = true }
+ rune-json = { workspace = true, optional = true }
+ 
+-[target.'cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))'.dependencies]
++[target.'cfg(not(any(target_arch = "wasm32", target_os = "ios")))'.dependencies]
+ bidiff = { version = "1.0.0", optional = true }
+ rune-base64 = { workspace = true, optional = true }
+ rune-deflate = { workspace = true, default-features = false, optional = true }
+--- rune/crates/rune-update/src/lib.rs
++++ rune/crates/rune-update/src/lib.rs
+@@ -97,13 +97,13 @@
+ 
+ #[cfg(all(
+     any(feature = "tar-zst", feature = "delta"),
+-    not(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))
++    not(any(target_arch = "wasm32", target_os = "ios"))
+ ))]
+ pub(crate) mod path_confinement;
+ 
+ #[cfg(all(
+     feature = "tar-zst",
+-    not(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))
++    not(any(target_arch = "wasm32", target_os = "ios"))
+ ))]
+ pub mod tar_zst;
+ 
+--- opencode/packages/desktop/Cargo.toml
++++ opencode/packages/desktop/Cargo.toml
+@@ -127,29 +127,29 @@
+ # `web-video` are enabled in `apps/web/Cargo.toml` so `opencode-web` uses browser-native SVG/Canvas 2D
+ # rasterization (with `rune-text-raster`'s `web-color-icons` feature driving Canvas 2D color SVG
+ # icons via `rune-svg/svg` after anomalyco/rune#9879, without enabling `rune-image`'s native CPU `svg` rasterizer).
+-rune = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd", default-features = false, features = ["animated", "cpu-boot", "desktop-shell", "devtools", "hunspell", "json", "layer-effects", "media", "partial-damage", "retained-paint", "text-edit", "text-full", "uber-shaders", "virtual-list"] }
+-rune-codecs = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd", default-features = false }
+-rune-core = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd", default-features = false }
+-rune-dbus = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-deflate = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd", default-features = false }
+-rune-jpeg = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd", default-features = false }
+-rune-json = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-markdown = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-text = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd", default-features = false, features = ["text-full"] }
+-rune-text-raster = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd", default-features = false }
+-rune-kit = { package = "rune-kit-core", git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-theme-opencode = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-i18n = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-procwatch = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-knobs = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-mac = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-notify = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-perf-monitor = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd", features = ["ui"] }
+-rune-register = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-psychoscript = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-sha = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-toml = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd" }
+-rune-update = { git = "https://github.com/anomalyco/rune", rev = "68bbb641ccfa3d4f0539004b57fbacc8cc7c52cd", default-features = false }
++rune = { path = "../../../rune/crates/rune", default-features = false, features = ["animated", "cpu-boot", "desktop-shell", "devtools", "hunspell", "json", "layer-effects", "media", "partial-damage", "retained-paint", "text-edit", "text-full", "uber-shaders", "virtual-list"] }
++rune-codecs = { path = "../../../rune/crates/rune-codecs", default-features = false }
++rune-core = { path = "../../../rune/crates/rune-core", default-features = false }
++rune-dbus = { path = "../../../rune/crates/rune-dbus" }
++rune-deflate = { path = "../../../rune/crates/rune-deflate", default-features = false }
++rune-jpeg = { path = "../../../rune/crates/rune-jpeg", default-features = false }
++rune-json = { path = "../../../rune/crates/rune-json" }
++rune-markdown = { path = "../../../rune/crates/rune-markdown" }
++rune-text = { path = "../../../rune/crates/rune-text", default-features = false, features = ["text-full"] }
++rune-text-raster = { path = "../../../rune/crates/rune-text-raster", default-features = false }
++rune-kit = { package = "rune-kit-core", path = "../../../rune/crates/rune-kit-core" }
++rune-theme-opencode = { path = "../../../rune/themes/opencode" }
++rune-i18n = { path = "../../../rune/crates/rune-i18n" }
++procwatch = { path = "../../../rune/crates/procwatch" }
++rune-knobs = { path = "../../../rune/crates/rune-knobs" }
++rune-mac = { path = "../../../rune/crates/rune-mac" }
++rune-notify = { path = "../../../rune/crates/rune-notify" }
++rune-perf-monitor = { path = "../../../rune/crates/rune-perf-monitor", features = ["ui"] }
++rune-register = { path = "../../../rune/crates/rune-register" }
++rune-psychoscript = { path = "../../../rune/crates/rune-psychoscript" }
++rune-sha = { path = "../../../rune/crates/rune-sha" }
++rune-toml = { path = "../../../rune/crates/rune-toml" }
++rune-update = { path = "../../../rune/crates/rune-update", default-features = false }
+ base64 = "0.23"
+ polling = "3.11"
+ rustc-hash = "2"
+--- opencode/packages/desktop/apps/desktop/Cargo.toml
++++ opencode/packages/desktop/apps/desktop/Cargo.toml
+@@ -6,6 +6,7 @@
+ license.workspace = true
+ 
+ [lib]
++crate-type = ["cdylib"]
+ name = "opencode_desktop"
+ path = "src/lib.rs"
+ test = false
+@@ -206,3 +207,6 @@
+ 
+ [lints]
+ workspace = true
++
++[target.'cfg(target_os = "android")'.dependencies]
++libc = "0.2"
+--- opencode/packages/desktop/apps/desktop/src/lib.rs
++++ opencode/packages/desktop/apps/desktop/src/lib.rs
+@@ -6,7 +6,7 @@
+ /// commits a page only as blocks are carved from it. Every thread that allocates holds such pages
+ /// for its size classes, mostly untouched: on Home this is 60-75 MB of commit charge that is never
+ /// written (private bytes ~205 MB to ~145 MB, the private working set unchanged).
+-#[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "windows", target_os = "macos"))))]
++#[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "windows", target_os = "macos", target_os = "android"))))]
+ #[allow(unsafe_code)]
+ fn commit_pages_on_demand() {
+     unsafe extern "C" {
+@@ -38,7 +38,7 @@
+ /// No-op on Windows and macOS: `std::alloc::System` runs on `SegmentHeap` (Windows, via
+ /// `apps/desktop/assets/windows/app.manifest`, #2685) or `libmalloc` / `xzone_malloc` (macOS),
+ /// both of which commit and scavenge OS pages automatically across threads.
+-#[cfg(any(target_os = "windows", target_os = "macos"))]
++#[cfg(any(target_os = "windows", target_os = "macos", target_os = "android"))]
+ fn commit_pages_on_demand() {}
+ 
+ /// Per-thread idle cleanup registered with both `rune::task::on_idle` and
+@@ -56,7 +56,7 @@
+ /// cross-thread frees and retired pages) and purges free arena slices back to the OS on Linux.
+ /// Called by long-lived worker threads before parking, on tab close, and by active 30-second
+ /// sweeps on heap drops or periodic overhead intervals.
+-#[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "windows", target_os = "macos"))))]
++#[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "windows", target_os = "macos", target_os = "android"))))]
+ #[allow(unsafe_code)]
+ pub(crate) fn collect_thread_heap() {
+     unsafe extern "C" {
+@@ -68,12 +68,12 @@
+ 
+ /// No-op on Windows (`SegmentHeap`) and macOS (`libmalloc` / `xzone_malloc`): both scavenge
+ /// freed OS pages automatically across threads without per-thread collection.
+-#[cfg(any(target_os = "windows", target_os = "macos"))]
++#[cfg(any(target_os = "windows", target_os = "macos", target_os = "android"))]
+ pub(crate) fn collect_thread_heap() {}
+ 
+ /// Non-forced mimalloc thread-heap collection (`mi_collect(false)`) for active periodic sweeps
+ /// on Linux: reclaims abandoned segments without synchronously purging OS pages.
+-#[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "windows", target_os = "macos"))))]
++#[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "windows", target_os = "macos", target_os = "android"))))]
+ #[allow(unsafe_code)]
+ pub(crate) fn purge_free_pages_soft() {
+     unsafe extern "C" {
+@@ -87,7 +87,7 @@
+ /// front-end `SegmentHeap` / NT-heap LFH & VS caches off the UI thread via
+ /// `optimize_windows_heaps_bg`, runs gated off-UI backend compaction via `compact_windows_heap_bg`,
+ /// and compacts on all-windows-idle `App::on_rest` via `purge_free_pages`.
+-#[cfg(any(target_os = "windows", target_os = "macos"))]
++#[cfg(any(target_os = "windows", target_os = "macos", target_os = "android"))]
+ pub(crate) fn purge_free_pages_soft() {}
+ 
+ #[cfg(target_os = "windows")]
+@@ -432,6 +432,8 @@
+     // Office pages draw their Vello scenes into effect slots, and the new-session Easter egg its
+     // pins and lodger; a window without one draws as Rune's default frame does.
+     let app = app.compositor(compositor::AppCompositor::default());
++    #[cfg(target_os = "android")]
++    let app = app.on_back_gesture(keys::android_back);
+     let app = app
+         .gpu_backend(rune::GpuBackend::Metal)
+         .ambient_fps(AMBIENT_FPS)
+@@ -519,6 +521,7 @@
+     #[cfg(windows)]
+     servers::sidecar::trampoline::run_if_asked();
+     askpass::run_if_asked();
++    #[cfg(not(target_os = "android"))]
+     stdio::sanitize_and_attach_console();
+     // Windows: shed inherited PCA compat layers before spawning any child (e.g. relaunched app)
+     // and leave the install folder so an update helper's CWD cannot lock it during swap.
+@@ -608,6 +611,7 @@
+     // Only an argument on the app's own scheme is a link (`deep_links`): the value of
+     // `--server http://…` isn't one, and a second launch with it still brings the window forward.
+     rune::url_schemes([launch::product().scheme()]);
++    #[cfg(not(target_os = "android"))]
+     if !headless() && !drive && !rune::single_instance(&launch::instance_id()) {
+         return launch::trace::finish(0);
+     }
+@@ -625,6 +629,7 @@
+         servers::sidecar::start();
+         launch::head_start();
+     }
++    #[cfg(not(target_os = "android"))]
+     launch::last_exit::init_hooks();
+     let _unwind_guard = launch::last_exit::MainUnwindGuard::arm();
+     // macOS: start Metal device + metallib prewarm right after sidecar/head-start launch and
+@@ -691,9 +696,11 @@
+         rune::marks::mark("windows.launch");
+         // Quitting ends the process right after `quit_last`: no window, GPU device or allocation
+         // is torn down (on Windows that was the graphics drivers' detach, hundreds of ms).
++        #[cfg(not(target_os = "android"))]
+         rune::fast_exit(launch::quit_last);
+         // Every window saved at the last quit, each with its own tabs (`windows`).
+         windows::launch();
++        #[cfg(not(target_os = "android"))]
+         launch::quit_last();
+         return;
+     }
+@@ -794,3 +801,4 @@
+ #[cfg(target_arch = "wasm32")]
+ #[path = "shell/web_api.rs"]
+ pub mod web_api;
++rune::android_main!(run_native);
+--- opencode/packages/desktop/apps/desktop/src/shell/view/mod.rs
++++ opencode/packages/desktop/apps/desktop/src/shell/view/mod.rs
+@@ -151,7 +151,7 @@
+     // Windows leaves `unoccluded_viewport_size()` equal to the live window size, so a docked touch
+     // keyboard shrinking height below 500 pt must not collapse Sidebar layout into narrow mode.
+     let was_narrow = s.layout.narrow.is_narrow();
+-    let measured = if cfg!(target_arch = "wasm32") && touch {
++    let measured = if cfg!(any(target_arch = "wasm32", target_os = "android")) && touch {
+         let (uw, uh) = cx.unoccluded_viewport_size();
+         if uw.is_finite() && uw > 0.0 { s.layout.narrow.measure_viewport(uw, uh, true) } else { was_narrow }
+     } else {
+--- opencode/packages/desktop/apps/desktop/src/workspace/lifecycle/launch/last_exit/os/unix.rs
++++ opencode/packages/desktop/apps/desktop/src/workspace/lifecycle/launch/last_exit/os/unix.rs
+@@ -259,13 +259,13 @@
+     if info.is_null() {
+         return 0;
+     }
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     // SAFETY: private helper called only from `on_fatal_signal` (`SA_SIGINFO`) with the kernel's
+     // `siginfo_t` pointer, checked non-null above; `si_addr` reads a POD pointer field.
+     unsafe {
+         (*info).si_addr().addr()
+     }
+-    #[cfg(not(target_os = "linux"))]
++    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+     // SAFETY: private helper called only from `on_fatal_signal` (`SA_SIGINFO`) with the kernel's
+     // `siginfo_t` pointer, checked non-null above.
+     unsafe {
+--- opencode/packages/desktop/crates/browser-pane/src/installer.rs
++++ opencode/packages/desktop/crates/browser-pane/src/installer.rs
+@@ -688,6 +688,9 @@
+     Ok(short)
+ }
+ 
++#[cfg(target_os = "android")]
++fn short_socket_dir(tmp: &Path) -> PathBuf { tmp.join("oc") }
++
+ #[cfg(all(feature = "engine", target_os = "linux"))]
+ fn short_socket_dir(_tmp: &Path) -> PathBuf { PathBuf::from(format!("/tmp/opencode-browser-{}", user_id())) }
+ 
+--- opencode/packages/desktop/crates/browser-pane/src/transport/cpu_slots/os.rs
++++ opencode/packages/desktop/crates/browser-pane/src/transport/cpu_slots/os.rs
+@@ -85,7 +85,7 @@
+     }
+ }
+ 
+-#[cfg(unix)]
++#[cfg(all(unix, not(target_os = "android")))]
+ #[allow(unsafe_code)]
+ fn create_unlinked_posix_shm(len: usize) -> Option<OwnedFd> {
+     use ring::rand::{SecureRandom, SystemRandom};
+@@ -145,7 +145,7 @@
+     None
+ }
+ 
+-#[cfg(target_os = "linux")]
++#[cfg(any(target_os = "linux", target_os = "android"))]
+ #[allow(unsafe_code)]
+ fn create_unix_shm_fd(len: usize) -> Option<OwnedFd> {
+     use std::os::fd::{AsRawFd, FromRawFd};
+@@ -172,12 +172,15 @@
+         return Some(fd);
+     }
+     if std::io::Error::last_os_error().raw_os_error() == Some(libc::ENOSYS) {
++        #[cfg(target_os = "android")]
++        return None;
++        #[cfg(not(target_os = "android"))]
+         return create_unlinked_posix_shm(len);
+     }
+     None
+ }
+ 
+-#[cfg(all(unix, not(target_os = "linux")))]
++#[cfg(all(unix, not(any(target_os = "linux", target_os = "android"))))]
+ fn create_unix_shm_fd(len: usize) -> Option<OwnedFd> {
+     create_unlinked_posix_shm(len)
+ }
+--- opencode/packages/desktop/crates/terminal/build.rs
++++ opencode/packages/desktop/crates/terminal/build.rs
+@@ -772,6 +772,7 @@
+         "x86_64-unknown-linux-musl" => Ok("x86_64-linux-musl"),
+         "aarch64-unknown-linux-gnu" => Ok("aarch64-linux-gnu.2.31"),
+         "aarch64-unknown-linux-musl" => Ok("aarch64-linux-musl"),
++        "aarch64-linux-android" => Ok("aarch64-linux-android"),
+         "x86_64-pc-windows-msvc" => Ok("x86_64-windows-msvc"),
+         "aarch64-pc-windows-msvc" => Ok("aarch64-windows-msvc"),
+         // The browser build: the engine as wasm objects, linked into the page's module.
+--- opencode/packages/desktop/crates/win-install/src/product.rs
++++ opencode/packages/desktop/crates/win-install/src/product.rs
+@@ -5,6 +5,9 @@
+ 
+ #[cfg(feature = "runtime")]
+ use rune_update::win_install::ProductSpec;
++#[cfg(target_os = "android")]
++fn folder_of(name: &str) -> String { name.to_owned() }
++#[cfg(not(target_os = "android"))]
+ use rune_update::win_install::folder_of;
+ 
+ /// The app's executable in the install root.
+--- rune/crates/rune/android/src/main/java/dev/rune/RuneView.kt
++++ rune/crates/rune/android/src/main/java/dev/rune/RuneView.kt
+@@ -448,7 +448,8 @@
+         }
+ 
+     init {
+-        System.loadLibrary(libName)
++        if (libName == "opencode_desktop") System.load(io.github.xc3qaq.opencodefold.port.DesktopEngine.prepare(context).path)
++        else System.loadLibrary(libName)
+         RuneMediaPlayer.init(context)
+         holder.addCallback(this)
+         isFocusable = true
+@@ -3593,6 +3594,7 @@
+     )
+ 
+     /** Isolated API 33+ helper so ART on API 26–32 never verifies `Choreographer.VsyncCallback`. */
++    @androidx.annotation.RequiresApi(33)
+     private object Api33Choreographer {
+         fun create(onVsync: (Long, Long) -> Unit): Any = Choreographer.VsyncCallback { data ->
+             onVsync(
+@@ -3611,6 +3613,7 @@
+     }
+ 
+     /** Isolated API 34+ helper so ART on API 26–33 never verifies `MotionEvent.getEventTimeNanos`. */
++    @androidx.annotation.RequiresApi(34)
+     private object Api34MotionEvent {
+         fun eventTimeNanos(event: MotionEvent, historyIndex: Int): Long = if (historyIndex >= 0) {
+             event.getHistoricalEventTimeNanos(historyIndex)
+--- opencode/packages/desktop/apps/desktop/src/shell/input/keys.rs
++++ opencode/packages/desktop/apps/desktop/src/shell/input/keys.rs
+@@ -3,6 +3,38 @@
+ use crate::pickers::PickerHost as _;
+ use crate::{App, Route, knobs};
+ 
++#[cfg(target_os = "android")]
++pub(crate) fn android_back(s: &mut App, event: rune::BackGestureEvent, tx: &mut Tx) -> bool {
++    if !event.is_commit() {
++        return false;
++    }
++    let esc = KeyEvent::from(Key::Escape);
++    let settings_open = s.settings_open();
++    if overlay_controls(s, &esc, tx)
++        || (!s.dock_shown() && s.suggest_key(&esc, tx))
++        || s.panels_escape_key(&esc, tx)
++        || crate::escape::dismiss(s, &esc, tx, &["escape.run", "escape.permission"])
++    {
++        if settings_open && !s.settings_open() {
++            s.nav.forget(|place| place.settings.is_some());
++        }
++        return true;
++    }
++    if s.narrow() && s.narrow_view() != crate::narrow::CONVERSATION
++        && let Some(id) = s.active_session_id().map(str::to_owned)
++    {
++        s.select_narrow_view(&id, crate::narrow::CONVERSATION, tx);
++        return true;
++    }
++    if s.home_shown() {
++        return false;
++    }
++    if !s.navigate(false, tx) {
++        s.open_home(tx);
++    }
++    true
++}
++
+ pub(crate) fn on_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
+     let perf_spans = crate::shell::perf::active_span_handle(s);
+     crate::shell::perf::spans::record_opt(
+@@ -167,6 +199,11 @@
+ }
+ 
+ fn overlay_key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
++    overlay_controls(s, ev, tx)
++        || (!s.kernel.overlays.is_empty() && ev.key == Key::Escape && crate::escape::key(s, ev, tx))
++}
++
++fn overlay_controls(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
+     // Every declared key band in `overlays::key_band::ALL` must be dispatched below.
+     const _: () = assert!(crate::overlays::key_band::ALL.len() == 4);
+     let overlays = s.kernel.overlay_dispatcher.clone();
+@@ -179,7 +216,6 @@
+         || overlays.handle_key_band(crate::overlays::key_band::LOW, s, ev, tx)
+         || (s.kernel.slots.get(&crate::add_menu::ADD_MENU).open() && s.add_key(ev, tx))
+         || (s.pickers().open().is_some() && s.picker_key(ev, tx))
+-        || (!s.kernel.overlays.is_empty() && ev.key == Key::Escape && crate::escape::key(s, ev, tx))
+ }
+ 
+ fn overlays_and_shortcuts(s: &mut App, ev: &KeyEvent, tx: &mut Tx, include_panels: bool) -> bool {
+--- opencode/packages/desktop/apps/desktop/src/shell/input/escape.rs
++++ opencode/packages/desktop/apps/desktop/src/shell/input/escape.rs
+@@ -22,6 +22,10 @@
+ 
+ /// Escape in the window: true when an overlay or registered page layer took it.
+ pub(crate) fn key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
++    dismiss(s, ev, tx, &[])
++}
++
++pub(crate) fn dismiss(s: &mut App, ev: &KeyEvent, tx: &mut Tx, except: &[&str]) -> bool {
+     if s.kernel.overlays.top().is_some_and(|top| top.dismiss_on_escape) {
+         let effects = s.kernel.step_overlay(opencode_kernel::OverlayEvent::Escape);
+         if !effects.is_empty() {
+@@ -31,7 +35,7 @@
+         }
+     }
+     let dispatcher = s.kernel.overlay_dispatcher.clone();
+-    if dispatcher.handle_escape(s, ev, tx) {
++    if dispatcher.handle_escape_except(s, ev, tx, except) {
+         return true;
+     }
+     if crate::files::split::cancel_on_escape(s) || crate::terminal::split::cancel_on_escape(s) { return true; }
+--- opencode/packages/desktop/crates/opencode-kernel/src/overlay/dispatcher.rs
++++ opencode/packages/desktop/crates/opencode-kernel/src/overlay/dispatcher.rs
+@@ -596,6 +596,10 @@
+ 
+     /// Dismisses the first open Escape layer in resolved dismissal order.
+     pub fn handle_escape(&self, state: &mut S, ev: &rune::KeyEvent, tx: &mut rune::Tx) -> bool {
++        self.handle_escape_except(state, ev, tx, &[])
++    }
++
++    pub fn handle_escape_except(&self, state: &mut S, ev: &rune::KeyEvent, tx: &mut rune::Tx, except: &[&str]) -> bool {
+         let Some(table) = self.inner.as_deref() else {
+             return false;
+         };
+@@ -603,7 +607,7 @@
+             panic_unresolved("dispatching");
+         }
+         for layer in &table.escape_resolved {
+-            if (layer.is_open)(state) {
++            if !except.contains(&layer.id) && (layer.is_open)(state) {
+                 (layer.on_escape)(state, ev, tx);
+                 return true;
+             }
+--- opencode/packages/desktop/features/settings/src/lib.rs
++++ opencode/packages/desktop/features/settings/src/lib.rs
+@@ -743,6 +743,11 @@
+             pages::open_page(host, pages::Page::Projects, tx);
+             return true;
+         }
++        #[cfg(target_os = "android")]
++        if host.is_settings_window() {
++            tx.close_window();
++            return true;
++        }
+         back_to_app(host, tx);
+         return true;
+     }
+--- rune/crates/rune/android/src/main/java/dev/rune/RuneActivity.kt
++++ rune/crates/rune/android/src/main/java/dev/rune/RuneActivity.kt
+@@ -648,6 +648,7 @@
+ 
+     @Suppress("DEPRECATION")
+     @Deprecated("Deprecated in Android 13; kept for API < 33 fallback.")
++    @android.annotation.SuppressLint("GestureBackNavigation")
+     override fun onBackPressed() {
+         if (!runeView.handleBack()) {
+             onUnhandledBack()
+@@ -778,6 +779,7 @@
+     }
+ 
+     /** Isolated API 34+ helper so ART on API 26–33 never verifies `OnBackAnimationCallback`. */
++    @androidx.annotation.RequiresApi(34)
+     private object Api34BackCallback {
+         fun create(
+             view: RuneView,
+--- rune/crates/rune/android/src/main/java/dev/rune/RuneDeviceSignals.kt
++++ rune/crates/rune/android/src/main/java/dev/rune/RuneDeviceSignals.kt
+@@ -227,6 +227,8 @@
+         }
+     }
+ 
++    @androidx.annotation.RequiresApi(34)
++    @android.annotation.SuppressLint("MissingPermission")
+     private object Api34ScreenCapture {
+         private const val PERMISSION_DETECT_SCREEN_CAPTURE =
+             "android.permission.DETECT_SCREEN_CAPTURE"
+--- rune/crates/rune/android/src/main/java/dev/rune/RunePhotoPicker.kt
++++ rune/crates/rune/android/src/main/java/dev/rune/RunePhotoPicker.kt
+@@ -29,6 +29,7 @@
+     }
+ 
+     /** Isolated helper so ART on older devices never verifies `MediaStore.getPickImagesMaxLimit`. */
++    @android.annotation.TargetApi(33)
+     private object ApiPhotoPickerMediaStore {
+         fun maxLimit(): Int = try {
+             MediaStore.getPickImagesMaxLimit()
+--- rune/crates/rune/android/src/main/java/dev/rune/RuneShare.kt
++++ rune/crates/rune/android/src/main/java/dev/rune/RuneShare.kt
+@@ -48,6 +48,7 @@
+     }
+ 
+     /** Isolated API 33+ helper so ART on API 26–32 never verifies API 33 receiver/parcelable APIs. */
++    @androidx.annotation.RequiresApi(33)
+     private object Api33 {
+         fun registerReceiverNotExported(
+             context: Context,
+--- rune/crates/rune/android/src/main/java/dev/rune/RuneShareProvider.kt
++++ rune/crates/rune/android/src/main/java/dev/rune/RuneShareProvider.kt
+@@ -126,6 +126,7 @@
+     )
+ 
+     /** Isolated API 33+ helper so ART on API 26–32 never verifies `ComponentInfoFlags`. */
++    @androidx.annotation.RequiresApi(33)
+     private object Api33 {
+         fun resolveProvider(pm: PackageManager, authority: String): ProviderInfo? {
+             return pm.resolveContentProvider(authority, PackageManager.ComponentInfoFlags.of(0L))
+--- rune/crates/rune/android/src/main/java/dev/rune/RuneUserPresence.kt
++++ rune/crates/rune/android/src/main/java/dev/rune/RuneUserPresence.kt
+@@ -55,6 +55,10 @@
+         allowDeviceCredential: Boolean,
+     ) {
+         cancelBiometricOnly()
++        if (activity.checkSelfPermission(android.Manifest.permission.USE_BIOMETRIC) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
++            view.deliverUserPresenceUnavailable(requestId)
++            return
++        }
+         val sdk = Build.VERSION.SDK_INT
+         try {
+             when {
+@@ -236,6 +240,7 @@
+     }
+ 
+     private object Api30 {
++        @android.annotation.SuppressLint("MissingPermission")
+         fun launch(
+             owner: RuneUserPresence,
+             requestId: Long,
+@@ -286,6 +291,7 @@
+ 
+     private object Api29 {
+         @Suppress("DEPRECATION")
++        @android.annotation.SuppressLint("MissingPermission")
+         fun launch(
+             owner: RuneUserPresence,
+             requestId: Long,
+@@ -355,6 +361,7 @@
+             authenticate(owner, requestId, prompt)
+         }
+ 
++        @android.annotation.SuppressLint("MissingPermission")
+         fun authenticate(
+             owner: RuneUserPresence,
+             requestId: Long,

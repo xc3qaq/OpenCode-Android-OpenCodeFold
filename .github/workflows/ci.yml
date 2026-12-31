@@ -1,0 +1,182 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: Build mode
+        type: choice
+        default: debug
+        options:
+          - debug
+          - release
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OC_BUILD_MODE: ${{ github.event.inputs.build_type || 'debug' }}
+
+jobs:
+  linux:
+    name: Linux x86_64 (${{ inputs.build_type || 'debug' }})
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          printf 'y\n%.0s' {1..50} | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-37.1" "build-tools;36.0.0"
+
+      - name: Install Linux build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd libarchive-tools unzip patch make curl python3
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-linux-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts') }}
+          restore-keys: |
+            gradle-linux-
+
+      - name: Cache native toolchain and downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            .native/*.tgz
+            .native/*.deb
+            .native/*.xz
+            .native/ndk.zip
+            .native/android-ndk-r28c
+            .native/rustup
+            .native/cargo
+            .native/ghostty
+            .native/zig-cache
+            .native/opencode/packages/desktop/target
+          key: mvp-linux-${{ hashFiles('build.sh', 'scripts/prepare.sh', 'scripts/android.patch', 'scripts/tls.py', 'android/src/main/assets/runtime.json') }}
+          restore-keys: |
+            mvp-linux-
+
+      - name: Build APK
+        run: ./build.sh "${{ env.OC_BUILD_MODE }}"
+
+      - name: Run tests
+        run: ./build.sh test
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencode-fold-linux-${{ env.OC_BUILD_MODE }}
+          path: |
+            build/*.apk
+            build/*-mapping.txt
+          if-no-files-found: error
+
+  windows:
+    name: Windows x64 (${{ inputs.build_type || 'debug' }})
+    runs-on: windows-latest
+    steps:
+      - name: Enable Git symlinks
+        run: git config --global core.symlinks true
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK & NDK
+        shell: bash
+        run: |
+          printf 'y\n%.0s' {1..50} | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-37.1" "build-tools;36.0.0" "ndk;28.2.13676358"
+
+      - name: Set up MSYS2
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MSYS
+          path-type: inherit
+          install: make patch curl python bsdtar tar gzip zstd git
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-windows-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts') }}
+          restore-keys: |
+            gradle-windows-
+
+      - name: Cache native toolchain and downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            .native/*.tgz
+            .native/*.deb
+            .native/*.xz
+            .native/rustup
+            .native/cargo
+            .native/ghostty
+            .native/zig-cache
+            .native/opencode/packages/desktop/target
+          key: mvp-windows-${{ hashFiles('scripts/windows.sh', 'scripts/prepare.sh', 'scripts/android.patch', 'scripts/tls.py', 'android/src/main/assets/runtime.json') }}
+          restore-keys: |
+            mvp-windows-
+
+      - name: Build APK
+        shell: cmd
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: build.cmd ${{ env.OC_BUILD_MODE }}
+
+      - name: Run tests
+        shell: cmd
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: build.cmd test
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencode-fold-windows-${{ env.OC_BUILD_MODE }}
+          path: |
+            build/*.apk
+            build/*-mapping.txt
+          if-no-files-found: error

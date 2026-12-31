@@ -1,0 +1,6 @@
+/gradlew text eol=lf
+/build.sh text eol=lf
+/scripts/*.sh text eol=lf
+/scripts/*.py text eol=lf
+/scripts/*.patch text eol=lf
+/build.cmd text eol=crlf

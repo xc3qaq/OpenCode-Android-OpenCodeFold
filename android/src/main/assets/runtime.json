@@ -1,0 +1,30 @@
+[
+  {
+    "name": "ubuntu.gz",
+    "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz",
+    "size": 29936675,
+    "sha256": "a91d5a93010193712d346d761372b7c9db6dfcf093893161c64ca107f05914f2",
+    "mirror": "https://mirrors.ustc.edu.cn/ubuntu-cdimage/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz",
+    "links": {
+      "usr/bin/perl5.38.2": "usr/bin/perl",
+      "usr/bin/uncompress": "usr/bin/gunzip"
+    }
+  },
+  {
+    "name": "git.deb",
+    "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/git/git_2.43.0-1ubuntu7_arm64.deb",
+    "mirror": "https://mirrors.ustc.edu.cn/ubuntu-ports/pool/main/g/git/git_2.43.0-1ubuntu7_arm64.deb",
+    "size": 3765014,
+    "sha256": "583889dc368369b2888c0c53c96b8e3f8fca74d5f9dcba5948dcfc96fee4278b"
+  },
+  {
+    "name": "cli.tgz",
+    "url": "https://registry.npmjs.org/@opencode/cli-linux-arm64/-/cli-linux-arm64-2.7.0.tgz",
+    "size": 128285326,
+    "sha256": "c6ce12e19eb0f8fd62f2f6e9c711c468ffded55ab4c1e76dc1b44c034f8446e6",
+    "mirror": "https://registry.npmmirror.com/@opencode/cli-linux-arm64/-/cli-linux-arm64-2.7.0.tgz",
+    "fallback": "https://registry.npmjs.org/@opencode/cli-linux-arm64/-/cli-linux-arm64-2.7.0.tgz",
+    "entry": "package/bin/opencode",
+    "strip": 2
+  }
+]
