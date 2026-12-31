@@ -47,12 +47,24 @@ esac
 work="$PWD/.native"
 mkdir -p "$work"
 
+prepare_inputs=(scripts/prepare.sh scripts/fetch.sh scripts/android.patch scripts/tls.py scripts/runtime.sh scripts/tools.py android/src/main/assets/runtime.json)
+runtime_inputs=(scripts/runtime.sh scripts/tools.py android/src/main/assets/runtime.json)
+
+inputs_hash() {
+    sha256sum "$@" | sha256sum | cut -d ' ' -f1
+}
+
 refresh_runtime() {
+    local stamp="$work/runtime-inputs.sha256"
+    local cur
+    cur=$(inputs_hash "${runtime_inputs[@]}")
     if [[ ! -s "$work/apk/assets/runtime-hashes.json" ]] || \
-        [[ scripts/runtime.sh -nt "$work/apk/assets/tools.tgz" ]] || \
-        [[ scripts/tools.py -nt "$work/apk/assets/tools.tgz" ]] || \
+        [[ ! -s "$work/apk/assets/tools.tgz" ]] || \
+        [[ ! -f "$stamp" ]] || \
+        [[ "$(cat "$stamp")" != "$cur" ]] || \
         ! cmp -s android/src/main/assets/runtime.json "$work/apk/assets/runtime.json"; then
         bash scripts/runtime.sh
+        printf '%s\n' "$cur" > "$stamp"
     fi
 }
 
@@ -101,13 +113,22 @@ fi
 export AR_aarch64_linux_android="llvm-ar"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC_aarch64_linux_android"
 
+export CARGO_TARGET_DIR="$work/target"
+if [[ ! -d "$CARGO_TARGET_DIR" && -d "$work/opencode/packages/desktop/target" ]]; then
+    mv "$work/opencode/packages/desktop/target" "$CARGO_TARGET_DIR"
+fi
+
+prepare_stamp="$work/prepare-inputs.sha256"
+prepare_hash=$(inputs_hash "${prepare_inputs[@]}")
 if [[ ! -f "$work/opencode/packages/desktop/Cargo.toml" ]] || \
     [[ ! -f "$work/rune/scripts/check_android_so.py" ]] || \
     [[ ! -f "$work/apk/assets/tools.tgz" ]] || \
     [[ ! -f "$work/apk/lib/arm64-v8a/libtawcroot.so" ]] || \
-    [[ scripts/android.patch -nt "$work/apk/assets/tools.tgz" ]] || \
-    [[ scripts/tls.py -nt "$work/apk/assets/tools.tgz" ]]; then
+    [[ ! -f "$prepare_stamp" ]] || \
+    [[ "$(cat "$prepare_stamp")" != "$prepare_hash" ]]; then
     bash scripts/prepare.sh
+    printf '%s\n' "$prepare_hash" > "$prepare_stamp"
+    printf '%s\n' "$(inputs_hash "${runtime_inputs[@]}")" > "$work/runtime-inputs.sha256"
 else
     refresh_runtime
 fi
@@ -131,7 +152,7 @@ fi
 (cd "$desktop" && cargo "${cargo_args[@]}")
 
 lib="libopencode_desktop.so"
-built_so="$desktop/target/aarch64-linux-android/$cargo_profile_dir/$lib"
+built_so="$CARGO_TARGET_DIR/aarch64-linux-android/$cargo_profile_dir/$lib"
 python3 "$work/rune/scripts/check_android_so.py" \
     --so "$built_so" \
     --clang "$target_clang" \
