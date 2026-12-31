@@ -19,7 +19,12 @@ names='libcurl3t64-gnutls libexpat1 libbrotli1 libgssapi-krb5-2 libldap2 libnght
 with concurrent.futures.ThreadPoolExecutor(6) as pool:
     for file in pool.map(fetch,names):
         data=subprocess.check_output(['bsdtar','-xOf',file,'data.tar.*'])
-        subprocess.run(['bsdtar','-xf','-','-C','tools-base'],input=data,check=True)
+        for attempt in range(3):
+            r=subprocess.run(['bsdtar','-xf','-','-C','tools-base'],input=data,capture_output=True)
+            if r.returncode==0:
+                break
+        else:
+            raise RuntimeError(r.stderr.decode(errors='replace'))
 certs=Path('tools-base/etc/ssl/certs')
 certs.mkdir(exist_ok=True,parents=True)
 (certs/'ca-certificates.crt').write_bytes(b''.join(f.read_bytes() for f in sorted(Path('tools-base/usr/share/ca-certificates').rglob('*.crt'))))
