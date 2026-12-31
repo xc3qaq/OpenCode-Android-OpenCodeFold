@@ -3,6 +3,7 @@ package io.github.xc3qaq.opencodefold.port
 import java.io.File
 import java.io.FileNotFoundException
 import java.nio.file.Files
+import org.junit.Assume.assumeFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -11,6 +12,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class ContainerPathResolverTest {
+    private val isWindows = System.getProperty("os.name").startsWith("Windows")
+
     @get:Rule
     val tmp = TemporaryFolder()
 
@@ -41,12 +44,13 @@ class ContainerPathResolverTest {
         assertEquals("/", r.normalize("/"))
         assertEquals("/usr/bin/bash", r.normalize("//usr/./bin/../bin/bash"))
         assertEquals("/etc/passwd", r.normalize("/../../../../etc/passwd"))
-        assertEquals(env[0], r.resolve("/").file)
-        assertEquals(File(env[0], "usr/bin"), r.resolve("/usr/bin").file)
+        assertEquals(env[0].canonicalFile, r.resolve("/").file)
+        assertEquals(File(env[0], "usr/bin").canonicalFile, r.resolve("/usr/bin").file)
     }
 
     @Test
     fun resolvesAbsoluteAndRelativeLinuxSymlinksInsideContainer() {
+        assumeFalse(isWindows)
         val env = setupEnv()
         File(env[0], "usr/bin").mkdirs()
         File(env[0], "usr/bin/mawk").writeText("bin")
@@ -65,6 +69,7 @@ class ContainerPathResolverTest {
 
     @Test
     fun relativeSymlinkDotDotStaysConfinedToVirtualRoot() {
+        assumeFalse(isWindows)
         val env = setupEnv()
         symlink(File(env[0], "sdcard-link"), "sdcard")
         symlink(File(env[2], "escape"), "../etc/passwd")
