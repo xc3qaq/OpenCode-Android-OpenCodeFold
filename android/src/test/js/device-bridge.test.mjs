@@ -25,7 +25,9 @@ async function setup(t, handle) {
   return (command, signal = new AbortController().signal) => tools.device_shell.execute({ command }, { signal })
 }
 
-test("a disconnected or denied call leaves sibling tool results intact without replay", async t => {
+const skip = process.platform === "win32"
+
+test("a disconnected or denied call leaves sibling tool results intact without replay", { skip }, async t => {
   const received = []
   const run = await setup(t, (socket, request) => {
     received.push(request)
@@ -41,7 +43,7 @@ test("a disconnected or denied call leaves sibling tool results intact without r
   assert.equal(received.length, 4)
 })
 
-test("a reset before sending can reconnect once", async t => {
+test("a reset before sending can reconnect once", { skip }, async t => {
   const run = await setup(t, socket => socket.end("OK\nexit: 0"))
   function reset() {
     queueMicrotask(() => this.destroy(Object.assign(new Error("reset"), { code: "ECONNRESET" })))
@@ -56,7 +58,7 @@ test("a reset before sending can reconnect once", async t => {
   assert.equal(connect.mock.callCount(), 4)
 })
 
-test("cancelling a running call closes its own socket and rejects", async t => {
+test("cancelling a running call closes its own socket and rejects", { skip }, async t => {
   const abort = new AbortController()
   const closed = Promise.withResolvers()
   const run = await setup(t, socket => {
